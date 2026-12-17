@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cara pasang ARS 11 · Tutorial 60 detik</title>
+<link rel="icon" href="../logo.svg"><meta name="theme-color" content="#080e23">
+<meta property="og:image" content="https://ars-mizuki.github.io/ars-website/tutorial/ARS-11-Tutorial.jpg">
+<style>
+@font-face{font-family:Inter;src:url(../ui.woff);font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 80% 28%,#19275e,transparent 60%),radial-gradient(ellipse at 5% 85%,#102f48,transparent 58%),#05091a;color:#f9fbff;font:16px Inter,system-ui;display:grid;place-items:center}
+main{display:grid;grid-template-columns:minmax(320px,455px) auto;align-items:center;column-gap:clamp(36px,7vw,120px);width:min(1050px,91%);justify-content:center;padding:44px 0}
+header{align-self:end}
+a{color:#bceaff;text-underline-offset:4px}
+.brand{display:inline-flex;gap:13px;align-items:center;letter-spacing:.25em;font:bold 24px Arial;color:#fff;text-decoration:none}
+.brand img{width:37px}
+h1{font:bold clamp(40px,4.8vw,70px)/1.03 Arial;letter-spacing:-.05em;margin:28px 0 12px}
+p{color:#c3d2ef;font-size:15px;line-height:1.65;margin:14px 0}
+video{width:min(45svh,390px);max-width:100%;height:auto;aspect-ratio:9/16;background:#030516;border-radius:28px;box-shadow:0 30px 85px #0007;outline:1px solid #ffffff38;grid-column:2;grid-row:1/3}
+footer{align-self:start}
+nav{display:grid;gap:3px;margin:20px 0 26px}
+button{border:0;background:none;text-align:left;color:#e7ecff;padding:12px 15px;font:15px Inter,system-ui;cursor:pointer;border-radius:13px;display:flex;align-items:center;gap:20px}
+button[aria-current=true]{background:#8eaaff29;box-shadow:inset 0 0 0 1px #8faaff4d}
+button:hover{background:#ffffff1a}
+time{font:14px monospace;color:#8aebff}
+.download{display:inline-block;padding:16px 25px;border-radius:34px;background:linear-gradient(120deg,#fff,#b4edff);color:#0a1735;text-decoration:none;font-weight:bold}
+.poster{display:inline-block;margin-left:21px;font-size:14px}
+small{font-size:13px;color:#a1b5d8;display:block;line-height:1.6;margin-top:22px}
+@media(max-width:760px){main{grid-template-columns:1fr;width:min(91%,450px);padding:24px 0}video{grid-column:1;grid-row:2;width:min(33svh,325px);justify-self:center;margin:11px auto 4px}h1{font-size:35px;margin:12px 0 7px}header{text-align:center}.brand{font-size:18px}.brand img{width:27px}header p{font-size:13px;margin:5px auto}footer{display:flex;flex-direction:column}nav{order:2;margin:9px 0}footer small{order:3}footer div{text-align:center;margin:17px 0}.download{padding:14px 18px;font-size:14px}.poster{margin-left:12px}}
+</style>
+<main>
+<header>
+<a class="brand" href="../" aria-label="Beranda ARS"><img src="../logo.svg" alt="">A R S</a>
+<h1>Cara pasang ARS 11</h1>
+<p>Windows 11 x64 &nbsp; · &nbsp; 60 detik &nbsp; · &nbsp; Bahasa Indonesia</p>
+</header>
+<video controls playsinline preload="metadata" poster="ARS-11-Tutorial.jpg" src="ARS-11-Tutorial.mp4" aria-label="Tutorial animasi ARS 11"><track kind="chapters" srclang="id" src="bab.vtt" label="Bab"></video>
+<footer>
+<nav aria-label="Lompat ke bagian video">
+<button data-at="3"><time>00:03</time>Unduh ARS di PC</button>
+<button data-at="13.5"><time>00:13</time>Buka ARS-Setup.exe</button>
+<button data-at="18"><time>00:18</time>Pasang dan jalankan ARS</button>
+<button data-at="32.5"><time>00:32</time>Pilih opsi ARS Drop</button>
+<button data-at="37"><time>00:37</time>Coba Search dan ARS Files</button>
+<button data-at="46"><time>00:46</time>Aktifkan Auto-hide di Island</button>
+</nav>
+<div><a class="download" download href="ARS-11-Tutorial.mp4">Unduh video MP4</a><a class="poster" download href="ARS-11-Tutorial.jpg">Sampul JPG</a></div>
+<small>Video ini memakai ilustrasi antarmuka. Tampilan dan waktu instalasi bisa berbeda di PC kamu. <a href="../#panduan">Panduan dan verifikasi unduhan</a></small>
+</footer></main>
+<script>
+const v=document.querySelector('video'), steps=[...document.querySelectorAll('button')];
+for(const b of steps)b.onclick=()=>{v.currentTime=Number(b.dataset.at);v.play().catch(()=>{});if(innerWidth<=760)v.scrollIntoView({block:'center'})};
+v.ontimeupdate=()=>{const active=steps.filter(b=>+b.dataset.at<=v.currentTime).pop();for(const b of steps)b.setAttribute('aria-current',String(b===active))};
+</script>
+</html>
