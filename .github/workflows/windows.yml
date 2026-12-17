@@ -1,0 +1,84 @@
+name: ARS Windows x64
+on:
+  workflow_dispatch:
+  push:
+    tags: ["ars-v*"]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Check
+        run: cargo check --workspace --locked
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked
+      - name: Unit tests
+        run: cargo test --workspace --locked --no-fail-fast
+      - name: Collect source
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          git archive --format=zip --prefix=ARS/ -o dist/ARS-source.zip HEAD
+      - name: Check file manager source identity
+        id: files
+        run: |
+          if ((git rev-parse HEAD:vendor/files-ui) -eq 'f4a0af3a39324c46011bffe731b7658e555dec53') {
+            "reuse=true" >> $env:GITHUB_OUTPUT
+          }
+      - uses: actions/download-artifact@v5
+        if: steps.files.outputs.reuse == 'true'
+        continue-on-error: true
+        id: fetch
+        with:
+          name: ARS-Files
+          run-id: 49993151940
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Verify unchanged GPUI binaries
+        if: steps.fetch.outcome == 'success'
+        run: |
+          $zip = "previous/files.zip"
+          if ((Get-FileHash $zip).Hash -ne "d1c3571342c5a053bb12b8ed11b2af0aa04b663eacaa480c01019ce0e95dcda4") { throw "Unexpected archive" }
+          Expand-Archive $zip previous/unpacked
+          "ARS_VERIFIED_FILES=$PWD/previous/unpacked" >> $env:GITHUB_ENV
+      - name: Test file manager core
+        working-directory: vendor/files-ui
+        run: cargo test --locked -p rf-core --lib
+      - name: Build installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { throw 'Inno Setup installation failed' }
+          }
+          ./installer/build-installer.ps1
+      - name: Verify installer in isolated folder
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'ARS Smoke'
+          $proc = Start-Process dist/ARS-Setup.exe -ArgumentList '/VERYSILENT','/NORESTART',('/DIR="' + $dir + '"') -Wait -PassThru
+          if ($proc.ExitCode) { throw "Install failed" }
+          foreach ($file in 'ARS.exe','Files/ARS Files.exe','Files/directlook.exe','Files/rustyfiles_dialog.dll') {
+            if ((Get-FileHash "$dir/$file").Hash -ne (Get-FileHash "target/release/$file").Hash) { throw "Bad install $file" }
+          }
+          if ((Get-Item "$dir/ARS.exe").VersionInfo.ProductVersion -notlike '11.0.0*') { throw "Incorrect shell version" }
+          $probe = Start-Process "$dir/ARS.exe" -ArgumentList '--test-intro' -PassThru
+          if (!$probe.WaitForExit(12000) -or $probe.ExitCode -ne 0) { throw "Startup overlay failed" }
+          Get-FileHash dist/ARS-Setup.exe | Format-List
+      - name: Sample installed shell idle
+        run: ./installer/measure-idle.ps1 -Exe "$env:RUNNER_TEMP/ARS Smoke/ARS.exe" -Report dist/idle.json
+      - name: Show and hide Search with Dock
+        run: ./installer/check-search.ps1 -Exe "$env:RUNNER_TEMP/ARS Smoke/ARS.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARS-Windows-x64
+          path: dist/*
+          if-no-files-found: error
+      - name: Repeat ARS Files launch and compare window handles
+        run: ./installer/check-files-window.ps1 -Shell "$env:RUNNER_TEMP/ARS Smoke/ARS.exe"
