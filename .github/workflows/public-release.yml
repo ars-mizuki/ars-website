@@ -1,0 +1,18 @@
+name: Publish verified ARS 11 files
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check binaries and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create v11.0.0 --target "$GITHUB_SHA" --title 'ARS 11.0.0 · Windows 11 x64' --notes 'Unduh ARS-Setup.exe untuk instalasi atau ekstrak seluruh isi ARS-11.0.0-win-x64.zip untuk versi portable. Kode aplikasi ada di ARS-source.zip. Arsip Source code otomatis GitHub berisi situs web. Installer belum ditandatangani. Gunakan untuk keperluan nonkomersial sesuai LICENSE.md dan NOTICE.md dalam paket. https://ars-mizuki.github.io/ars-website/' ARS-Setup.exe ARS-11.0.0-win-x64.zip ARS-source.zip SHA256SUMS.txt idle.json
